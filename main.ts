@@ -7,7 +7,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_BYTES = 1024 * 1024;
@@ -39,5 +39,11 @@ if (isPng) {
 }
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-copyFileSync(sourcePath, join(outputDir, 'entry.png'));
-console.log(`copied to ${join(outputDir, 'entry.png')}`);
+mkdirSync(outputDir, { recursive: true });
+const outputPath = join(outputDir, 'entry.png');
+copyFileSync(sourcePath, outputPath);
+const copiedBytes = statSync(outputPath).size;
+if (copiedBytes !== bytes.length) {
+  throw new Error(`copied entry is ${copiedBytes} bytes, expected ${bytes.length}`);
+}
+console.log(`copied to ${outputPath} (${copiedBytes} bytes, verified)`);
